@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+
+    <!-- bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+        <!-- cdnjs for fontawesome-->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        * {
+            margin: 0px;
+            padding: 0px;
+        }
+
+        .banner {
+            background-image: url(images/minimal-photo2.jpg);
+            height: 730px;
+            background-size: 100% 100%;
+            font-family: 'Lato', Helvetica, Arial, Lucida, sans-serif;
+        }
+
+        .banner p {
+            font-size: 3.5rem;
+
+        }
+
+        .banner button {
+            width: 25%;
+            color: white;
+            background-color: black;
+            text-align: center;
+            height: 50px;
+            transition: 0.5s;
+            border-style: none;
+        }
+        .banner button:hover{
+            background-color:white;
+            color: black;
+        }
+        .right {
+            height: 720px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            /* background-color: aqua; */
+        }
+
+        .bucket {
+            background-color: black;
+            height: 1700px;
+        }
+
+        .textr {
+            /* background-color: aquamarine; */
+            height: 400px;
+            display: flex;
+            align-items: center;
+        }
+
+        .lt {
+            display: flex;
+            justify-content: center;
+        }
+
+        .lt p {
+            width: 59%;
+            color: white;
+            font-size: 2.5rem;
+            font-family: 'Roboto', Helvetica, Arial, Lucida, sans-serif;
+        }
+
+        .rt p {
+            width: 88%;
+            color: white;
+        }
+
+        /* css for lightbox */
+        .lightboxpreview {
+            transition: all .3s linear;
+            padding-top: 60%;
+            cursor: pointer;
+            background-size: cover;
+        }
+
+        .lightbox-content {
+            max-height: 75vh;
+            height: 75vh;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .lightbox-close {
+            cursor: pointer;
+            margin-left: auto;
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .modal_inner_image {
+            min-height: 400px;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            width: 100%;
+        }
+
+
+        .modalscale {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+
+
+        .lightbox-container,
+        .lightbox-btn,
+        .lightbox-image-wrapper,
+        .lightbox-enabled {
+            transition: all .4s ease-in-out;
+        }
+
+        .lightbox_img_wrap {
+            padding-top: 65%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lightbox-enabled:hover {
+            transform: scale(1.1)
+        }
+
+        .lightbox-enabled {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .lightbox-container {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, .6);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lightbox-container.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .lightbox-image-wrapper {
+            display: flex;
+            transform: scale(0);
+            align-items: center;
+            justify-content: center;
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+        }
+
+        .lightbox-container.active .lightbox-image-wrapper {
+            transform: scale(1);
+        }
+
+        .lightbox-btn,
+        #close {
+            color: white;
+            z-index: 9999999;
+            cursor: pointer;
+            position: absolute;
+            font-size: 50px;
+        }
+
+        .lightbox-btn:focus {
+            outline: none;
+        }
+
+        .left {
+            left: 50px;
+        }
+
+        .right {
+            right: 50px;
+        }
+
+        #close {
+            top: 50px;
+            right: 50px;
+        }
+
+        .lightbox-image {
+            width: 100%;
+            -webkit-box-shadow: 5px 5px 20px 2px rgba(0, 0, 0, 0.19);
+            box-shadow: 5px 5px 20px 2px rgba(0, 0, 0, 0.19);
+            max-height: 95vh;
+            object-fit: cover;
+        }
+
+        @keyframes slideleft {
+            33% {
+                transform: translateX(-300px);
+                opacity: 0;
+            }
+
+            66% {
+                transform: translateX(300px);
+                opacity: 0;
+            }
+        }
+
+
+        .slideleft {
+            animation-name: slideleft;
+            animation-duration: .5s;
+            animation-timing-function: ease;
+        }
+
+        @keyframes slideright {
+            33% {
+                transform: translateX(300px);
+                opacity: 0;
+            }
+
+            66% {
+                transform: translateX(-300px);
+                opacity: 0;
+            }
+        }
+
+
+        .slideright {
+            animation-name: slideright;
+            animation-duration: .5s;
+            animation-timing-function: ease;
+        }
+
+        .gallery .col-lg-5{
+            width: 20%;
+            
+        } 
+        footer{
+            margin-top: 150px;
+            height: 350px;
+            /* background-color: aqua; */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+           
+        }
+        footer button {
+            width: 15%;
+            color: rgb(7, 7, 7);
+            background-color: rgb(255, 255, 255);
+            text-align: center;
+            height: 60px;
+            font-size: 20px;
+            font-weight: 500;
+            transition: 0.5s;         
+        }
+        footer button:hover{
+            background-color: black;
+            color: white;
+            border: 2px solid white;
+        }
+        .social{
+            /* background-color: bisque; */
+            width: 80%;
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 130px;
+        }
+        .social .name{
+            width: 23%;
+            height: 50px;
+            /* background-color: rgb(210, 141, 141);  */
+            border-bottom: 3px solid white;     
+            color:white;
+            line-height:2.5;
+            text-align: center;
+            transition: 0.5s;
+            
+        }
+        .name:hover{
+            background-color: white;
+            color: black;
+        }
+        @media only screen and (min-width:426px) and (max-width:768px) {
+            .banner {
+                height: 430px;
+                background-size: cover;
+                background-position: center;
+            }
+
+            .right {
+                height: 430px;
+            }
+
+            .right p {
+                font-size: 2rem;
+            }
+
+            .banner button {
+                width: 60%;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .textr {
+                height: 700px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                /* background-color: aquamarine; */
+            }
+
+            .lt {
+                width: 92%;
+                height: 400px;
+                display: flex;
+                /* background-color: darkorchid; */
+                justify-content: unset;
+                align-items: end;
+            }
+
+            .lt p {
+                height: 230px;
+                width: 59%;
+                color: white;
+                font-size: 2.5rem;
+                /* background-color: darkcyan; */
+                font-family: 'Roboto', Helvetica, Arial, Lucida, sans-serif;
+            }
+
+            .rt {
+                width: 92%;
+                /* background-color: chocolate; */
+                height: 150px;
+                line-height: 2;
+            }
+
+            .rt p {
+                width: 100%;
+                color: white;
+            }
+            .bucket{
+                height: 4000px;
+            }
+            .gallery .col-lg-5{
+                width: 50%;
+            }
+            footer{
+            margin-top: 150px;
+            height: 350px;
+            /* background-color: aqua; */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+           
+        }
+        footer button {
+            width: 25%;
+            color: rgb(7, 7, 7);
+            background-color: rgb(255, 255, 255);
+            text-align: center;
+            height: 60px;
+            font-size: 20px;
+            font-weight: 500;
+            transition: 0.5s;         
+        }
+        footer button:hover{
+            background-color: black;
+            color: white;
+            border: 2px solid white;
+        }
+        .social{
+            /* background-color: bisque; */
+            width: 100%;
+            height: 200px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            place-items: center;
+            margin-top: 130px;
+        }
+        .social .name{
+            width: 90%;
+            height: 50px;
+            /* background-color: rgb(210, 141, 141);  */
+            border-bottom: 3px solid white;     
+            color:white;
+            line-height:2.5;
+            text-align: center;
+            transition: 0.5s;
+            
+        }
+        .name:hover{
+            background-color: white;
+            color: black;
+        }
+
+        }
+
+        @media only screen and (min-width:200px) and (max-width:426px) {
+            .banner {
+                height: 330px;
+                background-size: cover;
+                background-position: center;
+            }
+
+            .right {
+                height: 330px;
+            }
+
+            .right p {
+                font-size: 1.2em;
+            }
+
+            .banner button {
+                width: 100%;
+                height: 38px;
+                font-size: 0.8rem;
+            }
+
+            .textr {
+                height: 500px;
+            }
+
+            .lt {
+                justify-content: left;
+                height: 200px;
+                /* background-color: azure; */
+                align-items: end;
+            }
+
+            .lt p {
+                height: 100px;
+                font-size: 1.5rem;
+                /* background-color: aqua; */
+            }
+
+            .rt p {
+                width: 100%;
+                color: white;
+            }
+            .bucket{
+                height: 7000px;
+            }
+            .gallery .col-lg-5{
+                width: 100%;
+            }
+            footer{
+            margin-top: 150px;
+            height: 600px;
+            /* background-color: aqua; */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+           
+        }
+        footer button {
+            width: 60%;
+            color: rgb(7, 7, 7);
+            background-color: rgb(255, 255, 255);
+            text-align: center;
+            height: 50px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: 0.5s;         
+        }
+        footer button:hover{
+            background-color: black;
+            color: white;
+            border: 2px solid white;
+        }
+        .social{
+            /* background-color: bisque; */
+            width: 100%;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-top: 100px;
+            align-items: center;
+
+        }
+        .social .name{
+            width: 90%;
+            height: 50px;
+            /* background-color: rgb(210, 141, 141);  */
+            border-bottom: 3px solid white;     
+            color:white;
+            line-height:2.5;
+            text-align: center;
+            transition: 0.5s;
+            
+        }
+        .name:hover{
+            background-color: white;
+            color: black;
+        }
+        .bucket{
+                height:unset;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid banner">
+        <div class="row">
+            <div class="col-5 col-sm-6 col-md-6 col-lg-6 col-xl-6 col-xxl-6 ">
+
+            </div>
+            <div class="col-7 col-sm-6 col-md-6 col-lg-6 col-xl-6 col-xxl-6 right">
+                <p>Hello<br>
+                    I’m <strong> Mike Jackson</strong><br>
+                    I love Photography</p>
+                <button>Explore My Photos</button>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid bucket">
+        <div class="row textr">
+            <div class="col-12 col-sm-12 col-md-6 col-lg-5 col-xl-5 col-xxl-5 lt">
+                <p> Conseruatur eno
+                    <strong>enderit</strong> volustate it
+                    velit esse!
+                </p>
+            </div>
+            <div class="col-12 col-sm-12 col-md-6 col-lg-7 col-xl-7 col-xxl-7 rt">
+                <p>Lorem insum dolor amet consec tetur adiriscin elit eiusmod temsor incididunt dolore masna alirua enim
+                    minim veniam nostrud exerci tation ullamco aliruis commodo conseruat irure dolor renrehen derit
+                    volustate velit esse cillum dolore funiat nulla sariatur excelteur.</p>
+            </div>
+        </div>
+
+        <!--  You'll need to add Google Icons to your project for the icons I use. Or use whatever you'd like. I'm a developer; not your mom -->
+
+        <section class="gallery ">
+            <section class="p-0 container">
+                <div class="row d-flex">
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-1.jpg"
+                                data-imgsrc="images/minimal-photo1-1.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-2.jpg"
+                                data-imgsrc="images/minimal-photo1-2.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-3.jpg"
+                                data-imgsrc="images/minimal-photo1-3.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-4.jpg"
+                                data-imgsrc="images/minimal-photo1-4.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-5.jpg"
+                                data-imgsrc="images/minimal-photo1-5.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-6.jpg"
+                                data-imgsrc="images/minimal-photo1-6.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-7.jpg"
+                                data-imgsrc="images/minimal-photo1-7.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-8.jpg"
+                                data-imgsrc="images/minimal-photo1-8.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-9.jpg"
+                                data-imgsrc="images/minimal-photo1-9.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-10.jpg"
+                                data-imgsrc="images/minimal-photo1-10.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-11.jpg"
+                                data-imgsrc="images/minimal-photo1-11.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-12.jpg"
+                                data-imgsrc="images/minimal-photo1-12.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-13.jpg"
+                                data-imgsrc="images/minimal-photo1-13.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-14.jpg"
+                                data-imgsrc="images/minimal-photo1-14.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-15.jpg"
+                                data-imgsrc="images/minimal-photo1-15.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3 ">
+                        <div class="lightbox_img_wrap" >
+                            <img class="lightbox-enabled" src="images/minimal-photo1-16.jpg"
+                                data-imgsrc="images/minimal-photo1-16.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-17.jpg"
+                                data-imgsrc="images/minimal-photo1-17.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-18.jpg"
+                                data-imgsrc="images/minimal-photo1-18.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-19.jpg"
+                                data-imgsrc="images/minimal-photo1-19.jpg">
+                        </div>
+                    </div>
+                    <div class=" col-12 col-md-4 col-lg-5 p-3">
+                        <div class="lightbox_img_wrap">
+                            <img class="lightbox-enabled" src="images/minimal-photo1-20.jpg"
+                                data-imgsrc="images/minimal-photo1-20.jpg">
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </section>
+        <section class="lightbox-container">
+
+            <!-- <span class="material-symbols-outlined material-icons lightbox-btn left" id="left">
+                <i class="fa-solid fa-arrow-left"></i>
+            </span> -->
+            <!-- <span class="material-symbols-outlined material-icons lightbox-btn right" id="right">
+                <i class="fa-solid fa-arrow-right"></i>
+            </span> -->
+            <span id="close" class="close material-icons material-symbols-outlined">
+                <i class="fa-solid fa-xmark"></i>
+            </span>
+            <div class="lightbox-image-wrapper">
+                <img alt="lightboximage" class="lightbox-image">
+
+
+            </div>
+        </section>
+        <footer>
+            <button>Explore All Photos</button>
+            <div class="social">
+                <div class="name">Instagram</div>                
+                <div class="name">Facebook</div>                
+                <div class="name">Twitter</div>                
+                <div class="name">Behance</div>                
+            </div>
+        </footer>
+    </div>
+    <script>
+        // Lightbox Gallery
+
+        // query selectors
+        const lightboxEnabled = document.querySelectorAll('.lightbox-enabled');
+        const lightboxArray = Array.from(lightboxEnabled);
+        const lastImage = lightboxArray.length - 1;
+        const lightboxContainer = document.querySelector('.lightbox-container');
+        const lightboxImage = document.querySelector('.lightbox-image');
+        const lightboxBtns = document.querySelectorAll('.lightbox-btn');
+        const lightboxBtnRight = document.querySelector('#right');
+        const lightboxBtnLeft = document.querySelector('#left');
+        const close = document.querySelector('#close');
+        let activeImage;
+        // Functions
+        const showLightBox = () => { lightboxContainer.classList.add('active') }
+
+        const hideLightBox = () => { lightboxContainer.classList.remove('active') }
+
+        const setActiveImage = (image) => {
+            lightboxImage.src = image.dataset.imgsrc;
+            activeImage = lightboxArray.indexOf(image);
+        }
+
+        const transitionSlidesLeft = () => {
+            lightboxBtnLeft.focus();
+            $('.lightbox-image').addClass('slideright');
+            setTimeout(function () {
+                activeImage === 0 ? setActiveImage(lightboxArray[lastImage]) : setActiveImage(lightboxArray[activeImage - 1]);
+            }, 250);
+
+
+            setTimeout(function () {
+                $('.lightbox-image').removeClass('slideright');
+            }, 500);
+        }
+
+        const transitionSlidesRight = () => {
+            lightboxBtnRight.focus();
+            $('.lightbox-image').addClass('slideleft');
+            setTimeout(function () {
+                activeImage === lastImage ? setActiveImage(lightboxArray[0]) : setActiveImage(lightboxArray[activeImage + 1]);
+            }, 250);
+            setTimeout(function () {
+                $('.lightbox-image').removeClass('slideleft');
+            }, 500);
+        }
+
+        const transitionSlideHandler = (moveItem) => {
+            moveItem.includes('left') ? transitionSlidesLeft() : transitionSlidesRight();
+        }
+
+        // Event Listeners
+        lightboxEnabled.forEach(image => {
+            image.addEventListener('click', (e) => {
+                showLightBox();
+                setActiveImage(image);
+            })
+        })
+        lightboxContainer.addEventListener('click', () => { hideLightBox() })
+        close.addEventListener('click', () => { hideLightBox() })
+        lightboxBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                transitionSlideHandler(e.currentTarget.id);
+            })
+        })
+
+        lightboxImage.addEventListener('click', (e) => {
+            e.stopPropagation();
+
+        })
+    </script>
+    <!-- bootstraplink for js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+</body>
+
+</html>
